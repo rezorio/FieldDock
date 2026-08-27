@@ -2,11 +2,88 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Add this to your styles.css for a modern spinner if you want to customize further */
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-.animate-spin {
-  animation: spin 1s linear infinite;
+:root {
+  --ink: #1c1917;
+  --paper: #e8e4d9;
+  --olive-deep: #1f2a1c;
+  --sap: #3f6b4d;
+  --mustard: #d4a017;
+  --canal: #2f5d62;
+  --dust: #8b8378;
+  --alert: #b45309;
 }
 
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: 'Fraunces', Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.font-mono {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@keyframes fd-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fd-kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes fd-status-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fd-fade-up {
+  animation: fd-fade-up 0.7s ease-out both;
+}
+
+.fd-kenburns {
+  animation: fd-kenburns 18s ease-out forwards;
+}
+
+.fd-status-in {
+  animation: fd-status-in 0.35s ease-out both;
+}
+
+.fd-cta:active {
+  transform: scale(0.98);
+}
+
+.leaflet-container {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: #1a2118;
+}

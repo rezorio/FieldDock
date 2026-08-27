@@ -1,21 +1,22 @@
 {
-  "name": "ecommerce-delivery-tracker-client",
+  "name": "fielddock-client",
   "version": "1.0.0",
-  "description": "frontend application for tracking delivery locations with interactive maps and real-time updates.",
-  "author": "Jatin Phogat",
+  "description": "FieldDock — harvest crew ↔ truck rendezvous UI.",
   "private": true,
   "scripts": {
-    "start": "export NODE_OPTIONS=--openssl-legacy-provider && react-scripts start",
-    "build": "export NODE_OPTIONS=--openssl-legacy-provider && react-scripts build",
+    "start": "cross-env NODE_OPTIONS=--openssl-legacy-provider react-scripts start",
+    "build": "cross-env NODE_OPTIONS=--openssl-legacy-provider react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
   "dependencies": {
     "axios": "^1.10.0",
-    "lottie-react": "^2.4.1",
+    "cross-env": "^10.1.0",
+    "leaflet": "^1.9.4",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
     "react-leaflet": "^3.2.1",
+    "react-router-dom": "^5.3.4",
     "react-scripts": "^5.0.1",
     "socket.io-client": "^4.3.2",
     "tailwindcss": "^2.2.19"

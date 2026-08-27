@@ -1,238 +1,107 @@
-# 🚚 E-commerce Delivery Real-Time Tracker
+# FieldDock
 
-A modern, full-stack real-time delivery tracking application that enables live location monitoring on an interactive map. Built with the MERN stack, this application provides seamless tracking of delivery personnel with distance and ETA calculations.
+Harvest crew ↔ truck rendezvous. Create a yellable harvest-day code, share live GPS, set a labeled loading gate, mark **Bin Ready**, and get the truck to the right place with ETA/route.
 
-![Tech Stack](https://img.shields.io/badge/Stack-MERN-green)
-![Socket.io](https://img.shields.io/badge/Real--time-Socket.io-blue)
-![License](https://img.shields.io/badge/License-Open%20Source-brightgreen)
+## Stack
 
----
-
-## Features
-
-- **Real-Time Location Tracking** - Track multiple users simultaneously with instant updates
-- **Interactive Map Interface** - Powered by Leaflet with satellite imagery
-- **Distance & ETA Calculation** - Automatic calculation between delivery points
-- **Room-Based System** - Create and join delivery tracking rooms
-- **Responsive Design** - Works seamlessly on desktop and mobile devices
-- **Live Route Visualization** - See the actual route between locations
-- **User-Friendly UI** - Clean interface with Tailwind CSS
-
----
-
-## Tech Stack
-
-### Frontend
-- **React** - UI library for building interactive interfaces
-- **Tailwind CSS** - Utility-first CSS framework
-- **React-Leaflet** - Map rendering and interaction
-- **Socket.io Client** - Real-time bidirectional communication
-- **Axios** - HTTP client for API requests
-- **Lottie React** - Animation library
-
-### Backend
-- **Node.js** - JavaScript runtime environment
-- **Express.js** - Web application framework
-- **Socket.io** - Real-time event-driven communication
-- **Mongoose** - MongoDB object modeling (optional)
-- **Axios** - External API integration
-
-### External Services
-- **OpenRouteService API** - Distance, duration, and route calculations
-- **ArcGIS** - Satellite map tile provider
-
----
+- **Client:** React 17, Tailwind, Leaflet, Socket.io client, Fraunces + IBM Plex
+- **Server:** Express, Socket.io, MongoDB (Mongoose), JWT auth
+- **Optional:** OpenRouteService API for driving route / ETA
 
 ## Prerequisites
 
-Before you begin, ensure you have the following installed:
-- **Node.js** (v14 or higher)
-- **npm** or **yarn**
-- **Git** (for cloning the repository)
+- Node.js 14+
+- MongoDB running locally (or a connection string)
+- Optional: [OpenRouteService](https://openrouteservice.org/) API key
 
-Optional:
-- **MongoDB** (if using database features)
-- **OpenRouteService API Key** (for distance calculations)
+## Setup
 
----
-
-## Installation & Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/JatinPhogat/Ecommerce-Delivery-Realtime-Tracker.git
-cd Ecommerce-Delivery-Realtime-Tracker
-```
-
-### 2. Install Backend Dependencies
+### 1. Server
 
 ```bash
 cd server
+cp .env.example .env
 npm install
+npm start
 ```
 
-### 3. Install Frontend Dependencies
-
-```bash
-cd ../client
-npm install
-```
-
-### 4. Environment Configuration (Optional)
-
-Create a `.env` file in the `server` directory for optional features:
+Edit `.env`:
 
 ```env
 PORT=4000
-MONGO_URI=your_mongodb_connection_string
-ORS_API_KEY=your_openrouteservice_api_key
+MONGO_URI=mongodb://127.0.0.1:27017/fielddock
+JWT_SECRET=your-long-secret
+ORS_API_KEY=
+CLIENT_ORIGIN=http://localhost:3000
 ```
 
-> **Note:** The application works without these configurations, but distance/ETA features require an API key.
+Server: `http://localhost:4000`
 
-### 5. Start the Application
-
-**Terminal 1 - Backend Server:**
+API smoke test (in-memory Mongo, no local mongod required):
 
 ```bash
-cd server
-npm start
+npm run smoke
 ```
-The server will start on `http://localhost:4000`
 
-**Terminal 2 - Frontend Client:**
+> Production/dev server still needs a real `MONGO_URI` (local MongoDB or Atlas).
+
+### 2. Client
 
 ```bash
 cd client
+npm install
 npm start
 ```
-The client will start on `http://localhost:3000`
 
-### 6. Access the Application
+Client: `http://localhost:3000` (Windows-friendly scripts via `cross-env`)
 
-Open your browser and navigate to:
+## How to use
+
+1. Register with a default role (farm lead / picker / loader / truck). Trucks can add a label + phone.
+2. Create a harvest day (name + crop label) or join with a yellable code like `MANGO-7K2`.
+3. Farm lead or loader: **Use my location as gate** (optional label).
+4. Picker / loader / farm lead: **Bin Ready** (+ light / half / full hint).
+5. Truck: hears a buzz, sees wait clock + route to gate; taps **I'm at the gate** when there.
+
+## Project layout
+
 ```
-http://localhost:3000
-```
+server/
+  config/db.js
+  middleware/auth.js
+  models/User.js
+  models/HarvestDay.js
+  controllers/
+  routes/
+  sockets/harvestSocket.js
+  sockets/harvestRoomStore.js
+  utils/harvestCode.js
+  utils/harvestStatus.js
+  server.js
 
----
-
-## Project Structure
-
-```
-Ecommerce-Delivery-Realtime-Tracker/
-│
-├── client/                          # Frontend React Application
-│   ├── public/
-│   │   ├── index.html              # HTML template
-│   │   └── mypin.png               # Custom map marker
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── Map.jsx             # Map component with markers
-│   │   │   ├── Sidebar.jsx         # User list sidebar
-│   │   │   └── UserCard.jsx        # Individual user card
-│   │   ├── image/
-│   │   │   └── delivery.json       # Lottie animation
-│   │   ├── App.jsx                 # Main application component
-│   │   ├── index.js                # Entry point
-│   │   ├── socket.js               # Socket.io configuration
-│   │   └── styles.css              # Global styles
-│   ├── package.json
-│   ├── tailwind.config.js
-│   └── postcss.config.js
-│
-├── server/                          # Backend Node.js Application
-│   ├── controllers/
-│   │   └── locationController.js   # Location & route logic
-│   ├── models/
-│   │   └── User.js                 # User schema (MongoDB)
-│   ├── routes/
-│   │   └── locationRoutes.js       # API routes
-│   ├── server.js                   # Express server setup
-│   ├── socketHandlers.js           # Socket.io event handlers
-│   └── package.json
-│
-└── README.md
+client/src/
+  pages/          Landing, Login, Register, JoinHarvest, HarvestMap
+  components/harvest/
+  components/map/
+  context/AuthContext.jsx
+  hooks/          useWakeLock, useThrottledGeolocation
+  api/http.js
+  socket.js
 ```
 
----
+## API (summary)
 
-## How It Works
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| POST | `/api/auth/register` | no | Create account |
+| POST | `/api/auth/login` | no | Login → JWT |
+| GET | `/api/auth/me` | yes | Current user |
+| POST | `/api/harvest-days` | yes | Create day → code |
+| GET | `/api/harvest-days/:code` | yes | Day metadata |
+| POST | `/api/locations/route` | yes | ORS route GeoJSON |
 
-### Socket.io Event Flow
+Socket (JWT in `handshake.auth.token`): `join-harvest`, `location-update`, `set-loading-gate`, `bin-ready`, `clear-bin-ready`, `truck-arrived` → `harvest-state`.
 
-**Client Side:**
-1. Connects to the server via Socket.io
-2. Requests user's geolocation permission
-3. Joins a specific room using room ID
-4. Emits location updates periodically
-5. Listens for location updates from other users
+## Design
 
-**Server Side:**
-1. Accepts Socket.io connections
-2. Manages room-based user groups
-3. Receives location data from clients
-4. Calculates distances and ETAs between users
-5. Broadcasts updated user locations to all room members
-
-### Key Features Explained
-
-- **Room System:** Users can create or join rooms by entering a room name/ID
-- **Live Updates:** Location data is transmitted in real-time using WebSocket technology
-- **Distance Calculation:** OpenRouteService API calculates driving distance and time
-- **Route Display:** Visual route lines are drawn on the map between selected users
-
----
-
-## Usage
-
-1. **Create/Join a Room**
-   - Enter a room name on the home page
-   - Share the room URL with other users
-
-2. **Grant Location Permission**
-   - Allow browser location access when prompted
-   - Your location will appear on the map
-
-3. **Track Deliveries**
-   - View all connected users in the sidebar
-   - Click on a user to see the route and distance
-   - Monitor real-time position updates
-
-4. **Share Room**
-   - Copy the room URL from the top bar
-   - Send to team members for collaborative tracking
-
----
-
-## Testing
-
-### Local Testing
-1. Open two browser tabs or use different browsers
-2. Navigate to `http://localhost:3000` in both
-3. Create/join the same room
-4. Grant location permissions
-5. Verify both users appear on the map
-
-### Multi-Device Testing
-1. Ensure all devices are on the same network
-2. Replace `localhost` with your computer's IP address
-3. Access from mobile devices
-4. Test location tracking across devices
-
----
-
-## Future Enhancements
-
-- [ ] User authentication and profiles
-- [ ] Delivery history and analytics
-- [ ] Push notifications for delivery updates
-- [ ] Multi-language support
-- [ ] Offline mode capabilities
-- [ ] Admin dashboard for fleet management
-
-
----
-
-**⭐ If you find this project helpful, please consider giving it a star!**
+**Late Harvest Dispatch** — packhouse clipboard personality: Fraunces wordmark, IBM Plex UI/mono codes, mustard CTA, olive chrome, satellite map.
