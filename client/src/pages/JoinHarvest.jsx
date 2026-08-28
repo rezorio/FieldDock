@@ -16,7 +16,7 @@ const JoinHarvest = () => {
   const [busy, setBusy] = useState(false);
 
   const goToHarvest = (harvestCode, sessionRole) => {
-    sessionStorage.setItem(`fielddock_role_${harvestCode}`, sessionRole);
+    sessionStorage.setItem(`agriroute_role_${harvestCode}`, sessionRole);
     history.push(`/harvest/${encodeURIComponent(harvestCode)}`);
   };
 
@@ -53,7 +53,7 @@ const JoinHarvest = () => {
     <div className="min-h-screen bg-paper text-ink">
       <header className="flex items-center justify-between border-b border-ink/10 px-6 py-4">
         <Link to="/" className="font-display text-2xl text-olive-deep">
-          FieldDock
+          AgriRoute
         </Link>
         <div className="flex items-center gap-4 text-sm">
           <span className="text-dust">{user?.displayName}</span>

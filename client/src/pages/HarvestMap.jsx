@@ -17,6 +17,7 @@ import {
   getSocket,
   joinHarvest,
 } from '../socket';
+import { roleLabel } from '../utils/roles';
 
 const playBinReadyAlert = () => {
   try {
@@ -46,7 +47,7 @@ const HarvestMap = () => {
   const code = decodeURIComponent(rawCode || '').toUpperCase();
   const { user } = useAuth();
   const role =
-    sessionStorage.getItem(`fielddock_role_${code}`) || user?.defaultRole || 'picker';
+    sessionStorage.getItem(`agriroute_role_${code}`) || user?.defaultRole || 'picker';
 
   const [state, setState] = useState(null);
   const [connected, setConnected] = useState(false);
@@ -232,6 +233,7 @@ const HarvestMap = () => {
             <p className="truncate text-xs text-paper/70">
               {state?.meta?.name}
               {state?.meta?.cropLabel ? ` · ${state.meta.cropLabel}` : ''}
+              {` · ${roleLabel(role)}`}
             </p>
           </div>
         </div>

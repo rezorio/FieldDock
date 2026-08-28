@@ -22,7 +22,7 @@ const Landing = () => {
         <div className="fd-fade-up max-w-3xl">
           <p className="mb-4 font-mono text-xs uppercase tracking-[0.28em] text-mustard">Field logistics</p>
           <h1 className="font-display text-5xl leading-[0.95] text-paper sm:text-7xl lg:text-8xl">
-            FieldDock
+            AgriRoute
           </h1>
           <p className="mt-5 max-w-md text-lg text-paper/85 sm:text-xl">
             Get the truck to the right gate.

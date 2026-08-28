@@ -22,7 +22,7 @@ app.use(
 app.use(express.json());
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'fielddock' });
+  res.json({ ok: true, service: 'agriroute' });
 });
 
 app.use('/api/auth', authRoutes);
@@ -62,7 +62,7 @@ const start = async () => {
 
   const PORT = process.env.PORT || 4000;
   server.listen(PORT, () => {
-    console.log(`FieldDock server running on port ${PORT}`);
+    console.log(`AgriRoute server running on port ${PORT}`);
   });
 };
 

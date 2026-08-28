@@ -1,5 +1,5 @@
 /**
- * Smoke test FieldDock auth + harvest day REST (uses in-memory Mongo).
+ * Smoke test AgriRoute auth + harvest day REST (uses in-memory Mongo).
  * Run: node scripts/smoke-test.js
  */
 const { MongoMemoryServer } = require('mongodb-memory-server');
@@ -39,7 +39,7 @@ const run = async () => {
 
   try {
     const reg = await axios.post(`${base}/api/auth/register`, {
-      email: 'lead@fielddock.test',
+      email: 'lead@agriroute.test',
       password: 'secret12',
       displayName: 'Ana Lead',
       defaultRole: 'farm_lead',
@@ -48,7 +48,7 @@ const run = async () => {
     if (!reg.data.token) throw new Error('No token on register');
 
     const truck = await axios.post(`${base}/api/auth/register`, {
-      email: 'truck@fielddock.test',
+      email: 'truck@agriroute.test',
       password: 'secret12',
       displayName: 'Ben Truck',
       defaultRole: 'truck',

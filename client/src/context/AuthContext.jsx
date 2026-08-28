@@ -4,7 +4,7 @@ import { connectSocket, disconnectSocket } from '../socket';
 
 const AuthContext = createContext(null);
 
-const TOKEN_KEY = 'fielddock_token';
+const TOKEN_KEY = 'agriroute_token';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);

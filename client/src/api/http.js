@@ -8,7 +8,7 @@ export const http = axios.create({
 });
 
 http.interceptors.request.use((config) => {
-  const token = localStorage.getItem('fielddock_token');
+  const token = localStorage.getItem('agriroute_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

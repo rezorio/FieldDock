@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { formatWait } from '../../utils/roles';
+import { formatWait, roleLabel } from '../../utils/roles';
 import GateControls from './GateControls';
 
 const LOAD_HINTS = [
@@ -22,6 +22,7 @@ const BinReadyBar = ({
 }) => {
   const [loadHint, setLoadHint] = useState('half');
   const [waitMin, setWaitMin] = useState(() => formatWait(state?.binReadyAt));
+  const [justFinished, setJustFinished] = useState(false);
 
   useEffect(() => {
     setWaitMin(formatWait(state?.binReadyAt));
@@ -30,46 +31,84 @@ const BinReadyBar = ({
     return () => clearInterval(id);
   }, [state?.binReadyAt]);
 
+  useEffect(() => {
+    if (!justFinished) return undefined;
+    const t = setTimeout(() => setJustFinished(false), 4000);
+    return () => clearTimeout(t);
+  }, [justFinished]);
+
   const canSetGate = role === 'farm_lead' || role === 'loader';
   const canBinReady = role === 'farm_lead' || role === 'picker' || role === 'loader';
-  const canClear = canSetGate;
   const isTruck = role === 'truck';
+  const gateSet = !!state?.gate;
+  const binsReady = !!state?.binReadyAt;
+  const truckHere = !!state?.truckArrivedAt;
+  const canFinishLoad =
+    truckHere && (canSetGate || isTruck);
 
   const displayStatus =
-    state?.binReadyAt && truckEta != null && !state?.truckArrivedAt
-      ? `Truck en route · ETA ${truckEta} min`
+    binsReady && truckEta != null && !truckHere
+      ? `3/4 · Truck en route · ETA ${truckEta} min`
       : statusText || state?.statusText || '…';
 
-  return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-3 sm:p-4">
-      <div className="pointer-events-auto mx-auto max-w-xl space-y-3 bg-olive-deep/95 p-4 text-paper backdrop-blur-sm">
-        <p key={displayStatus} className="fd-status-in text-base font-medium leading-snug">
-          {displayStatus}
-          {state?.loadHint ? (
-            <span className="ml-2 font-mono text-xs uppercase tracking-wider text-mustard">
-              {state.loadHint} load
-            </span>
-          ) : null}
-          {state?.binReadyAt && waitMin != null && !state.truckArrivedAt ? (
-            <span className="ml-2 font-mono text-xs text-paper/70">{waitMin}m waited</span>
-          ) : null}
-        </p>
+  const finishLoad = async () => {
+    await onClearBinReady();
+    setJustFinished(true);
+  };
 
-        {state?.gate?.label && (
+  return (
+    <div
+      className="pointer-events-none absolute inset-x-0 bottom-0 p-3 sm:p-4"
+      style={{ zIndex: 2000 }}
+    >
+      <div className="pointer-events-auto mx-auto max-h-[50vh] max-w-xl overflow-y-auto space-y-3 border border-paper/20 bg-olive-deep p-4 text-paper shadow-lg">
+        {justFinished && (
+          <div className="fd-status-in border border-mustard/50 bg-mustard/20 px-3 py-3 text-sm font-semibold text-mustard">
+            Load finished. Gate stays. When bins are full again, tap Bin Ready.
+          </div>
+        )}
+
+        <div className="flex items-start justify-between gap-2">
+          <p key={displayStatus} className="fd-status-in text-base font-medium leading-snug">
+            {displayStatus}
+            {state?.loadHint && binsReady && !truckHere ? (
+              <span className="ml-2 font-mono text-xs uppercase tracking-wider text-mustard">
+                {state.loadHint} load
+              </span>
+            ) : null}
+            {binsReady && waitMin != null && !truckHere ? (
+              <span className="ml-2 font-mono text-xs text-paper/70">{waitMin}m waited</span>
+            ) : null}
+          </p>
+          <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-paper/60">
+            {roleLabel(role)}
+          </span>
+        </div>
+
+        {gateSet && (
           <p className="text-xs text-paper/70">
-            Gate: <span className="text-paper">{state.gate.label}</span>
+            Gate: <span className="text-paper">{state.gate.label || 'Pinned'}</span>
           </p>
         )}
 
-        <GateControls
-          canSetGate={canSetGate}
-          myLocation={myLocation}
-          onSetGate={onSetGate}
-          busy={busy}
-        />
+        {/* Phase: set / move gate (hide while truck is loading) */}
+        {!truckHere && ( !gateSet || canSetGate) && (
+          <GateControls
+            canSetGate={canSetGate}
+            role={role}
+            myLocation={myLocation}
+            onSetGate={onSetGate}
+            busy={busy}
+            gateSet={gateSet}
+          />
+        )}
 
-        {canBinReady && state?.gate && !state?.binReadyAt && (
-          <div className="space-y-2">
+        {/* Phase: call the truck */}
+        {canBinReady && gateSet && !binsReady && !justFinished && (
+          <div className="space-y-2 border-t border-paper/20 pt-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-mustard">
+              Call the truck
+            </p>
             <div className="flex gap-2">
               {LOAD_HINTS.map((h) => (
                 <button
@@ -97,26 +136,55 @@ const BinReadyBar = ({
           </div>
         )}
 
-        {canClear && state?.binReadyAt && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onClearBinReady}
-            className="fd-cta w-full border border-paper/40 py-3 text-sm font-semibold text-paper disabled:opacity-60"
-          >
-            Clear bin ready (loaded)
-          </button>
+        {/* Phase: truck arriving */}
+        {isTruck && binsReady && !truckHere && (
+          <div className="space-y-2 border-t border-paper/20 pt-3">
+            <p className="text-sm text-paper/80">Drive to the GATE flag. When you stop there:</p>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onTruckArrived}
+              className="fd-cta w-full bg-canal py-4 text-base font-bold text-paper disabled:opacity-60"
+            >
+              I&apos;m at the gate
+            </button>
+          </div>
         )}
 
-        {isTruck && state?.binReadyAt && !state?.truckArrivedAt && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onTruckArrived}
-            className="fd-cta w-full bg-canal py-4 text-base font-bold text-paper disabled:opacity-60"
-          >
-            I&apos;m at the gate
-          </button>
+        {binsReady && !truckHere && !isTruck && (
+          <p className="border-t border-paper/20 pt-3 text-sm text-paper/75">
+            Waiting for the truck to arrive and tap &quot;I&apos;m at the gate&quot;.
+          </p>
+        )}
+
+        {/* Phase: END of run — truck is here */}
+        {truckHere && (
+          <div className="space-y-3 border-t border-mustard/40 pt-3">
+            <div className="bg-mustard px-3 py-3 text-ink">
+              <p className="text-sm font-bold uppercase tracking-wide">Truck is here</p>
+              <p className="mt-1 text-sm">
+                Load the fruit onto the truck now.
+                {state.truckArrivedBy?.displayName
+                  ? ` (${state.truckArrivedBy.displayName})`
+                  : ''}
+              </p>
+            </div>
+            {canFinishLoad ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={finishLoad}
+                className="fd-cta w-full bg-paper py-4 text-base font-bold text-ink disabled:opacity-60"
+              >
+                Load finished — next round
+              </button>
+            ) : (
+              <p className="text-sm text-paper/75">
+                Farm lead, loader, or truck taps <strong>Load finished</strong> when the fruit is
+                on the truck.
+              </p>
+            )}
+          </div>
         )}
       </div>
     </div>

@@ -1,7 +1,7 @@
 {
-  "name": "fielddock-client",
+  "name": "agriroute-client",
   "version": "1.0.0",
-  "description": "FieldDock — harvest crew ↔ truck rendezvous UI.",
+  "description": "AgriRoute — harvest crew ↔ truck rendezvous UI.",
   "private": true,
   "scripts": {
     "start": "cross-env NODE_OPTIONS=--openssl-legacy-provider react-scripts start",

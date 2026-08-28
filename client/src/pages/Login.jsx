@@ -30,7 +30,7 @@ const Login = () => {
     <div className="min-h-screen bg-paper text-ink">
       <div className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-6 py-12">
         <Link to="/" className="font-display text-3xl text-olive-deep">
-          FieldDock
+          AgriRoute
         </Link>
         <h2 className="mt-8 text-2xl font-semibold tracking-tight">Log in</h2>
         <p className="mt-2 text-dust">Back to the harvest day.</p>

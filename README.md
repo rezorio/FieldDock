@@ -1,4 +1,4 @@
-# FieldDock
+# AgriRoute
 
 Harvest crew ↔ truck rendezvous. Create a yellable harvest-day code, share live GPS, set a labeled loading gate, mark **Bin Ready**, and get the truck to the right place with ETA/route.
 
@@ -29,7 +29,7 @@ Edit `.env`:
 
 ```env
 PORT=4000
-MONGO_URI=mongodb://127.0.0.1:27017/fielddock
+MONGO_URI=mongodb://127.0.0.1:27017/agriroute
 JWT_SECRET=your-long-secret
 ORS_API_KEY=
 CLIENT_ORIGIN=http://localhost:3000
@@ -66,27 +66,28 @@ Client: `http://localhost:3000` (Windows-friendly scripts via `cross-env`)
 ## Project layout
 
 ```
-server/
-  config/db.js
-  middleware/auth.js
-  models/User.js
-  models/HarvestDay.js
-  controllers/
-  routes/
-  sockets/harvestSocket.js
-  sockets/harvestRoomStore.js
-  utils/harvestCode.js
-  utils/harvestStatus.js
-  server.js
+AgriRoute/
+  server/
+    config/db.js
+    middleware/auth.js
+    models/User.js
+    models/HarvestDay.js
+    controllers/
+    routes/
+    sockets/harvestSocket.js
+    sockets/harvestRoomStore.js
+    utils/harvestCode.js
+    utils/harvestStatus.js
+    server.js
 
-client/src/
-  pages/          Landing, Login, Register, JoinHarvest, HarvestMap
-  components/harvest/
-  components/map/
-  context/AuthContext.jsx
-  hooks/          useWakeLock, useThrottledGeolocation
-  api/http.js
-  socket.js
+  client/src/
+    pages/          Landing, Login, Register, JoinHarvest, HarvestMap
+    components/harvest/
+    components/map/
+    context/AuthContext.jsx
+    hooks/          useWakeLock, useThrottledGeolocation
+    api/http.js
+    socket.js
 ```
 
 ## API (summary)
